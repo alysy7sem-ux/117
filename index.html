@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Пташки: правда чи не правда</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(#bdefff, #fff8d9);
+  font-family: Arial, sans-serif;
+  overflow: hidden;
+}
+
+#gameWrapper {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#itemContainer {
+  position: relative;
+  width: 960px;
+  height: 540px;
+  max-width: 100vw;
+  max-height: 100vh;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(255,255,255,.95) 0 8%, transparent 9%),
+    radial-gradient(circle at 85% 18%, rgba(255,255,255,.9) 0 7%, transparent 8%),
+    radial-gradient(circle at 35% 12%, rgba(255,255,255,.85) 0 6%, transparent 7%),
+    linear-gradient(#8ee9ff 0%, #dff9ff 55%, #e9ffd3 56%, #bdf28b 100%);
+  box-shadow: 0 0 30px rgba(0,0,0,0.25);
+}
+
+.item {
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.5s, transform 0.3s;
+  filter: drop-shadow(0 8px 8px rgba(0,0,0,.25));
+}
+
+.item.floating {
+  animation: float 2s ease-in-out infinite;
+}
+
+@keyframes float {
+  0% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-10px) scale(1.04); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+.title {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255,255,255,.88);
+  padding: 10px 22px;
+  border-radius: 18px;
+  font-weight: 800;
+  font-size: 24px;
+  color: #115c77;
+  box-shadow: 0 6px 16px rgba(0,0,0,.18);
+  text-align: center;
+  z-index: 3;
+}
+
+.counter {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  background: #fff;
+  padding: 10px 16px;
+  border-radius: 16px;
+  font-weight: 700;
+  color: #205b1f;
+  box-shadow: 0 6px 16px rgba(0,0,0,.18);
+  z-index: 3;
+}
+
+.questionBox {
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: white;
+  padding: 22px;
+  border-radius: 20px;
+  box-shadow: 0 0 25px rgba(0,0,0,0.3);
+  width: 440px;
+  max-width: 90%;
+  text-align: center;
+  z-index: 20;
+}
+
+#questionText {
+  font-size: 22px;
+  font-weight: 700;
+  color: #123;
+  line-height: 1.35;
+  margin: 0 0 12px;
+}
+
+.answerBtn {
+  margin: 6px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  background: #ffd966;
+  font-size: 18px;
+  font-weight: 700;
+  color: #4a3300;
+  transition: .25s;
+}
+
+.answerBtn:hover {
+  background: #ffb347;
+  transform: scale(1.05);
+}
+
+#feedback {
+  margin-top: 12px;
+  font-weight: 800;
+  min-height: 24px;
+  font-size: 20px;
+}
+
+.winScreen {
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  background: #fff;
+  padding: 34px;
+  border-radius: 24px;
+  text-align: center;
+  box-shadow: 0 0 30px rgba(0,0,0,0.35);
+  z-index: 9999;
+  width: 420px;
+  max-width: 90%;
+}
+
+.winScreen h2 {
+  font-size: 34px;
+  margin: 0 0 10px;
+  color: #1b7d2a;
+}
+
+.winScreen p {
+  font-size: 20px;
+  margin: 8px 0 18px;
+}
+
+.winScreen button {
+  margin-top: 12px;
+  padding: 14px 24px;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  background: #ffd966;
+  font-size: 19px;
+  font-weight: 800;
+  color: #4a3300;
+}
+
+.winScreen button:hover {
+  background: #ffb347;
+}
+
+.confetti {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: confettiFall 1.5s linear forwards;
+  z-index: 9998;
+}
+
+@keyframes confettiFall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(500px) rotate(720deg); opacity: 0; }
+}
+
+.firework {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: explode 1s ease-out forwards;
+  z-index: 9998;
+}
+
+@keyframes explode {
+  0% { transform: translate(0,0); opacity: 1; }
+  100% { transform: translate(var(--x), var(--y)); opacity: 0; }
+}
+</style>
+</head>
+
+<body>
+<div id="gameWrapper">
+  <div id="itemContainer">
+    <div class="title">Оперні театри України: правда чи не правда?</div>
+    <div class="counter">Знайдено: <span id="score">0</span>/10</div>
+
+    <div class="questionBox" id="questionBox">
+      <p id="questionText"></p>
+      <div>
+        <button class="answerBtn" id="btn1">Правда</button>
+        <button class="answerBtn" id="btn2">Не правда</button>
+      </div>
+      <p id="feedback"></p>
+    </div>
+
+    <div class="winScreen" id="winScreen">
+      <h2>🎉 Молодці!</h2>
+      <p>Ви відповіли на всі запитання про Львівський та Одеський оперні театри.</p>
+      <button id="restartBtn">Почати знову</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const questions = [
+  { q: "Львівський оперний театр розташований у місті Львів.", isCorrect: true },
+  { q: "Одеський оперний театр розташований у Києві.", isCorrect: false },
+  { q: "Львівський оперний театр має красивий фасад зі скульптурами.", isCorrect: true },
+  { q: "Одеський оперний театр є одним із найвідоміших театрів України.", isCorrect: true },
+  { q: "У Львівському оперному театрі не проводять вистави.", isCorrect: false },
+  { q: "Одеський оперний театр має залу з розкішним оздобленням.", isCorrect: true },
+  { q: "Львівський оперний театр стоїть біля моря.", isCorrect: false },
+  { q: "Одеський оперний театр знаходиться в Одесі.", isCorrect: true },
+  { q: "У театрах можна побачити оперу, балет і музичні вистави.", isCorrect: true },
+  { q: "Львівський та Одеський оперні театри — це спортивні стадіони.", isCorrect: false }
+];
+
+const birdImages = [
+  "https://i.ibb.co/gMp2JrCz/9.png", 
+  "https://i.ibb.co/23XZZgjc/10.png",
+  "https://i.ibb.co/tT0hN1JY/11.png",
+  "https://i.ibb.co/m58YkDJN/12.png",
+  "https://i.ibb.co/xbk3g69/13.png",
+  "https://i.ibb.co/v436YFxg/15.png",
+  "https://i.ibb.co/7d1k5Wf8/14.png",
+  "https://i.ibb.co/xbk3g69/13.png",
+  "https://i.ibb.co/m58YkDJN/12.png",
+  "https://i.ibb.co/23XZZgjc/10.png"
+];
+
+const container = document.getElementById("itemContainer");
+const questionBox = document.getElementById("questionBox");
+const questionText = document.getElementById("questionText");
+const btn1 = document.getElementById("btn1");
+const btn2 = document.getElementById("btn2");
+const feedback = document.getElementById("feedback");
+const winScreen = document.getElementById("winScreen");
+const restartBtn = document.getElementById("restartBtn");
+const score = document.getElementById("score");
+
+let clickedCount = 0;
+let currentQuestion = null;
+let currentItem = null;
+let positions = [];
+let items = [];
+
+function getRandomPosition() {
+  let newPos;
+  let valid = false;
+
+  while (!valid) {
+    const x = Math.random() * 780 + 25;
+    const y = Math.random() * 350 + 95;
+    newPos = { x, y };
+    valid = positions.every(pos => Math.hypot(pos.x - x, pos.y - y) > 120);
+  }
+
+  positions.push(newPos);
+  return newPos;
+}
+
+function createItems() {
+  positions = [];
+  items.forEach(item => item.remove());
+  items = [];
+
+  birdImages.forEach((img, index) => {
+    const item = document.createElement("div");
+    item.className = "item";
+    item.style.backgroundImage = `url('${img}')`;
+
+    const pos = getRandomPosition();
+    item.style.left = pos.x + "px";
+    item.style.top = pos.y + "px";
+    item.dataset.index = index;
+
+    item.addEventListener("mouseenter", () => {
+      if (!item.classList.contains("done")) {
+        item.style.opacity = "1";
+        item.classList.add("floating");
+      }
+    });
+
+    item.addEventListener("click", () => {
+      if (!item.classList.contains("done")) {
+        showQuestion(index, item);
+      }
+    });
+
+    container.appendChild(item);
+    items.push(item);
+  });
+}
+
+function showQuestion(index, item) {
+  currentQuestion = questions[index];
+  currentItem = item;
+  questionText.textContent = currentQuestion.q;
+  feedback.textContent = "";
+  questionBox.style.display = "block";
+}
+
+function checkAnswer(answer) {
+  if (!currentQuestion || !currentItem) return;
+
+  if (answer === currentQuestion.isCorrect) {
+    feedback.textContent = "Правильно! ✅";
+    feedback.style.color = "green";
+
+    setTimeout(() => {
+      currentItem.classList.add("done");
+      currentItem.style.opacity = "0";
+      currentItem.style.pointerEvents = "none";
+      questionBox.style.display = "none";
+
+      clickedCount++;
+      score.textContent = clickedCount;
+
+      if (clickedCount === questions.length) {
+        showWinScreen();
+      }
+
+      currentQuestion = null;
+      currentItem = null;
+    }, 700);
+
+  } else {
+    feedback.textContent = "Спробуй ще раз! ❌";
+    feedback.style.color = "red";
+  }
+}
+
+function showWinScreen() {
+  winScreen.style.display = "block";
+  makeConfetti();
+  makeFireworks();
+}
+
+function makeConfetti() {
+  for (let i = 0; i < 70; i++) {
+    const confetti = document.createElement("div");
+    confetti.className = "confetti";
+    confetti.style.left = Math.random() * 940 + "px";
+    confetti.style.top = "-10px";
+    confetti.style.background = ["#ff6b6b", "#ffd93d", "#6bcb77", "#4d96ff", "#ff66c4"][Math.floor(Math.random() * 5)];
+    confetti.style.animationDelay = Math.random() * 1 + "s";
+    container.appendChild(confetti);
+
+    setTimeout(() => confetti.remove(), 2500);
+  }
+}
+
+function makeFireworks() {
+  for (let i = 0; i < 45; i++) {
+    const firework = document.createElement("div");
+    firework.className = "firework";
+    firework.style.left = "480px";
+    firework.style.top = "260px";
+    firework.style.background = ["#ff6b6b", "#ffd93d", "#6bcb77", "#4d96ff", "#ff66c4"][Math.floor(Math.random() * 5)];
+    firework.style.setProperty("--x", (Math.random() * 500 - 250) + "px");
+    firework.style.setProperty("--y", (Math.random() * 300 - 150) + "px");
+    container.appendChild(firework);
+
+    setTimeout(() => firework.remove(), 1200);
+  }
+}
+
+btn1.onclick = () => checkAnswer(true);
+btn2.onclick = () => checkAnswer(false);
+
+restartBtn.onclick = () => {
+  clickedCount = 0;
+  score.textContent = "0";
+  winScreen.style.display = "none";
+  questionBox.style.display = "none";
+  createItems();
+};
+
+createItems();
+</script>
+</body>
+</html>
